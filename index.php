@@ -6,6 +6,30 @@ $daftarProduk = [
     new Produk("Minyak 1L", 18000),
     new Produk("Gula 1kg", 17000),
 ];
+$pesan = "";
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $kasir = new Kasir();
+
+    foreach ($daftarProduk as $i => $produk) {
+        $jumlah = (int) $_POST['jumlah'][$i];
+        if ($jumlah > 0) {
+            $kasir->tambahBarang($produk, $jumlah);
+        }
+    }
+
+    $total = $kasir->hitungTotal();
+    $diskon = $kasir->hitungDiskon($_POST['jenis']);
+    $totalBayar = $total - $diskon;
+    $bayar = (int) $_POST['bayar'];
+
+    if ($total == 0) {
+        $pesan = "Pilih minimal 1 barang.";
+    } elseif ($bayar < $totalBayar) {
+        $pesan = "Uang bayar kurang.";
+    } else {
+        $pesan = "Transaksi berhasil. Kembalian: Rp" . number_format($bayar - $totalBayar, 0, ',', '.');
+    }
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -14,6 +38,7 @@ $daftarProduk = [
 </head>
 <body>
     <h2>Kasir Minimarket</h2>
+        <p><?= $pesan ?></p>
     <form method="post">
         <?php foreach ($daftarProduk as $i => $produk): ?>
             <p>

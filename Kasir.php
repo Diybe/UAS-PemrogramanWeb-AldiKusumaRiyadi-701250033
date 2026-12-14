@@ -2,7 +2,7 @@
 require_once 'Produk.php';
 
 class Kasir {
-    private $keranjang = [];   // menampung belanjaan
+    private $keranjang = [];
 
     public function tambahBarang(Produk $produk, $jumlah) {
         $this->keranjang[] = [
@@ -21,5 +21,19 @@ class Kasir {
             $total += $item['produk']->getHarga() * $item['jumlah'];
         }
         return $total;
+    }
+
+    public function hitungDiskon($jenis) {
+        switch ($jenis) {
+            case 'vip':
+                $persen = 10;
+                break;
+            case 'member':
+                $persen = 5;
+                break;
+            default:
+                $persen = 0;
+        }
+        return $this->hitungTotal() * $persen / 100;
     }
 }
