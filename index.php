@@ -6,7 +6,14 @@ $daftarProduk = [
     new Produk("Minyak 1L", 18000),
     new Produk("Gula 1kg", 17000),
 ];
+
+function rupiah($angka) {
+    return "Rp" . number_format($angka, 0, ',', '.');
+}
+
 $pesan = "";
+$berhasil = false;
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $kasir = new Kasir();
 
@@ -25,9 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($total == 0) {
         $pesan = "Pilih minimal 1 barang.";
     } elseif ($bayar < $totalBayar) {
-        $pesan = "Uang bayar kurang.";
+        $pesan = "Uang bayar kurang. Total: " . rupiah($totalBayar);
     } else {
-        $pesan = "Transaksi berhasil. Kembalian: Rp" . number_format($bayar - $totalBayar, 0, ',', '.');
+        $berhasil = true;
     }
 }
 ?>
@@ -35,27 +42,55 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html>
 <head>
     <title>Kasir Minimarket</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-    <h2>Kasir Minimarket</h2>
-        <p><?= $pesan ?></p>
-    <form method="post">
+<body class="bg-light">
+<div class="container py-4" style="max-width: 600px;">
+    <h2 class="mb-3">Kasir Minimarket</h2>
+
+    <?php if ($pesan != ""): ?>
+        <div class="alert alert-danger"><?= $pesan ?></div>
+    <?php endif; ?>
+
+    <form method="post" class="card card-body mb-3">
         <?php foreach ($daftarProduk as $i => $produk): ?>
-            <p>
-                <?= $produk->getNama() ?> (Rp<?= number_format($produk->getHarga(), 0, ',', '.') ?>)
-                <input type="number" name="jumlah[<?= $i ?>]" value="0" min="0">
-            </p>
+            <label><?= $produk->getNama() ?> (<?= rupiah($produk->getHarga()) ?>)</label>
+            <input type="number" name="jumlah[<?= $i ?>]" value="0" min="0" class="form-control mb-2">
         <?php endforeach; ?>
 
-        <p>Jenis pelanggan:
-            <select name="jenis">
-                <option value="umum">Umum</option>
-                <option value="member">Member</option>
-                <option value="vip">VIP</option>
-            </select>
-        </p>
-        <p>Uang bayar: <input type="number" name="bayar" min="0" required></p>
-        <button type="submit">Hitung</button>
+        <label>Jenis pelanggan</label>
+        <select name="jenis" class="form-select mb-2">
+            <option value="umum">Umum</option>
+            <option value="member">Member (diskon 5%)</option>
+            <option value="vip">VIP (diskon 10%)</option>
+        </select>
+
+        <label>Uang bayar</label>
+        <input type="number" name="bayar" min="0" class="form-control mb-3" required>
+
+        <button type="submit" class="btn btn-primary">Hitung</button>
     </form>
+
+    <?php if ($berhasil): ?>
+        <div class="card card-body">
+            <h4>Struk Belanja</h4>
+            <table class="table">
+                <tr><th>Barang</th><th>Jumlah</th><th>Subtotal</th></tr>
+                <?php foreach ($kasir->getKeranjang() as $item): ?>
+                    <tr>
+                        <td><?= $item['produk']->getNama() ?></td>
+                        <td><?= $item['jumlah'] ?></td>
+                        <td><?= rupiah($item['produk']->getHarga() * $item['jumlah']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </table>
+            <p>Total: <?= rupiah($total) ?></p>
+            <p>Diskon: <?= rupiah($diskon) ?></p>
+            <p>Total bayar: <?= rupiah($totalBayar) ?></p>
+            <p>Uang bayar: <?= rupiah($bayar) ?></p>
+            <p><strong>Kembalian: <?= rupiah($bayar - $totalBayar) ?></strong></p>
+        </div>
+    <?php endif; ?>
+</div>
 </body>
 </html>
